@@ -1,0 +1,51 @@
+version: "3.8"
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql-db
+    restart: always
+    ports:
+      - "8004:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: "njh"
+      MYSQL_DATABASE: "codeit_team1"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - backend
+
+  fastapi:
+    build: ./Generate_Menu_image_API
+    container_name: fastapi-app
+    ports:
+      - "8002:8000"
+    restart: always
+    depends_on:
+      - mysql
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: njh
+      DB_PASSWORD: njh
+      DB_NAME: codeit_team1
+    networks:
+      - backend
+      - proxy_net
+
+  streamlit:
+    build: ./Generate_Menu_image_Web
+    container_name: streamlit-app
+    ports:
+      - "8003:8501"
+    restart: always
+    networks:
+      - backend
+      - proxy_net
+
+volumes:
+  mysql_data:
+
+networks:
+  backend:
+  proxy_net:
